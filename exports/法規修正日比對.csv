@@ -14,7 +14,7 @@ D0070234,一級海岸保護區以外特定區位利用管理辦法,COASTR-02;COA
 M0110012,水土保持計畫審核監督辦法,SWCR-03,2025-09-09,2025-09-09,修正日期,一致,2026-12-01,https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=M0110012,
 H0170056,考古遺址監管保護辦法,ARCH-08,2017-06-28,2017-06-28,修正日期,一致,2026-12-01,https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0170056,
 GL000627(高雄市),都市計畫法高雄市施行細則,KCG-18,2026-06-01,2026-06-01,修正日期,一致,2026-12-01,https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000627,
-區委會第461次會議附件1,太陽光電設施開發案基地聯絡道路審議原則,PVROAD-02,2022-10-13,,,需人工核對,2026-12-01,https://www.nlma.gov.tw/filesys/file/chinese/committee/apc/apc461.pdf,頁面內容過短讀不到日期（可能需 JavaScript 載入或伺服器回應異常），需人工核對
+區委會第461次會議附件1,太陽光電設施開發案基地聯絡道路審議原則,PVROAD-02,2022-10-13,,,需人工核對,2026-12-01,https://www.nlma.gov.tw/filesys/file/chinese/committee/apc/apc461.pdf,官方來源為 PDF 檔，需人工核對
 GL001009,農業部養殖漁業經營結合綠能設施專案計畫審查作業要點,AQUA-02,2023-10-02,2023-10-02,修正日期,一致,2026-12-01,https://law.moa.gov.tw/LawContent.aspx?id=GL001009,
 FL060265,非都市土地申請變更為太陽光電發電設施使用興辦事業計畫審查作業要點,PVIND-07;PVIND-02;PVIND-05-5;PVIND-05-6;PVIND-05-7;PVIND-05-8;PVIND-03,2018-06-26,2018-06-26,修正日期,一致,2026-12-01,https://law.moea.gov.tw/LawContent.aspx?id=FL060265,
 —,縣市自訂審查規定（可擴充層）,LOCAL-00,,,,無官方網址,2026-12-01,,
@@ -56,7 +56,7 @@ O0020001,空氣污染防制法,APC-24;APC-16,2018-08-01,2018-08-01,修正日期,
 院臺經字第1100181578號,特定工廠申請利用非都市土地特定農業區用地變更輔導計畫（行政計畫）,SFA-GP-6;SFA-GP-7,,,,無官方網址,2026-12-01,,
 經濟部中部辦公室112.09,優化特定工廠用地計畫審核作業工作指引（行政指引）,SFA-GL-13;SFA-GL-19,2023-09-21,,,抓取失敗,2026-12-01,https://www.cto.moea.gov.tw/FactoryMCLA/web/activity/detail.php?id=71,HTTPError: HTTP Error 403: Forbidden
 FL099497(內政部消防署),提升儲能系統消防安全管理指引（行政指引）,ESS-FS-7,2025-11-03,2025-11-03,發文日期,一致,2026-12-01,https://www.nfa.gov.tw/cht/index.php?article_id=19890&code=list&flag=detail&ids=23,
-內授營建管字第1110802400號,內政部函釋（儲能系統免請領雜項執照）,BLD-FN-1110802400,2022-02-17,,,需人工核對,2026-12-01,https://www.nlma.gov.tw/ch/titlelist/interpcomp/13783,頁面內容過短讀不到日期（可能需 JavaScript 載入或伺服器回應異常），需人工核對
+內授營建管字第1110802400號,內政部函釋（儲能系統免請領雜項執照）,BLD-FN-1110802400,2022-02-17,,,抓取失敗,2026-12-01,https://www.nlma.gov.tw/ch/titlelist/interpcomp/13783,ConnectionResetError: [WinError 10054] 遠端主機已強制關閉一個現存的連線。
 FL003631,都市計畫農業區保護區變更為醫療專用區回饋處理原則,MED-1-1;MED-2;MED-3-1;MED-3-2;MED-4;MED-5;MED-6,2004-02-19,2004-02-19,修正日期,一致,2026-12-01,https://glrs.moi.gov.tw/LawContent.aspx?id=FL003631,
 K0040004,汽車運輸業審核細則（§4 附件 汽車運輸業停車場設置規定）,MTB-4-A,2026-08-31,2026-08-31,修正日期,一致,2026-12-01,https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0040004,
 K0040034,利用空地申請設置臨時路外停車場辦法,PKT-4;PKT-5;PKT-6;PKT-8;PKT-9,2022-08-11,2022-08-11,修正日期,一致,2026-12-01,https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0040034,

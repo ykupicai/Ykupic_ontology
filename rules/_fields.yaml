@@ -124,6 +124,13 @@ extension_fields:
   spot_check_note:
     required: false
     說明: 抽查結果一句話（例：「與官方原文一致」「§5 門檻已更正」）。只有 review_mode 為 self 的規則可以填。
+  觸發條件_結構:
+    required: false
+    type: mapping
+    說明: >-
+      （2026-12-01 起）「觸發條件」的程式可讀版本，供下游檢核程式判斷規則是否適用；文字欄「觸發條件」保留不動。
+      格式見下方 trigger_structure。只填得出來的部分；程式判不了的寫進「須人工判斷」。
+      不進 21 欄匯出，另匯出 exports/觸發條件結構.json。
   source_url:
     required: false
     說明: 官方法規資料庫網址（網域須在 source_url 白名單）。非匯入規則必填；匯入規則改過 21 欄內容時也必填。
@@ -131,6 +138,34 @@ extension_fields:
     required: false
     type: bool
     說明: 只有 rules/_meta/legacy_import.yaml 列出的原匯入規則可為 true；新規則省略或填 false。
+
+# 觸發條件_結構 的格式（rule_check 依此檢查；2026-12-01 起）
+#   觸發條件_結構:
+#     組合: 任一            # 「條件」清單之間：全部＝都要成立；任一＝成立一組即可
+#     條件:                 # 每組條件內的各鍵一律「全部成立」
+#       - 地區: 都市計畫區
+#         面積_公頃: '0.2'  # 寫成字串，避免 YAML 浮點誤差
+#         門檻方向: 達       # 達＝≥；逾＝>；未達＝<
+#         面積口徑: 新建建築物面積
+#     須人工判斷: 未達1公頃已設雨水貯留設施者得免提
+#   程式判斷：條件不成立 → 規則「不適用」；有「須人工判斷」時，條件成立也只能判「須人工確認」。
+trigger_structure:
+  top_keys: [組合, 條件, 須人工判斷]
+  組合: [全部, 任一]
+  condition_keys:
+    地區: {enum: [非都市, 都市計畫區, 不限]}
+    面積_公頃: {type: number_string}
+    門檻方向: {enum: [達, 逾, 未達]}
+    面積口徑: {type: text}
+    使用分區: {type: text_list}
+    使用地: {type: text_list}
+    山坡地: {enum: [是, 否]}
+    農地重劃: {enum: [是, 否]}
+    山坡地可利用限度: {type: text_list}
+    開發樣態: {type: text_list}
+  # 面積_公頃 與 門檻方向 須同時出現
+  paired: [[面積_公頃, 門檻方向]]
+  export_file: exports/觸發條件結構.json
 
 # 規則 ID
 id:

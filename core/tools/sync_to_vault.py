@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """sync_to_vault.py — 把 repo 的共用成果放進本辦公室 vault 的唯讀區。
 
-- repo `exports/` 頂層的 .csv／.xlsx → vault 的 shared_dirs.rules
+- repo `exports/` 頂層的 .csv／.xlsx／.json → vault 的 shared_dirs.rules
 - repo `law_notes/` 整棵             → vault 的 shared_dirs.law_notes
 - repo `practice_notes/` 整棵        → vault 的 shared_dirs.practice_notes（去識別化的共用實務筆記）
 - 目的資料夾整個替換，但**不會無聲吃掉本地內容**：
@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ykkb import config as office_config  # noqa: E402
 
 REPO_ROOT = office_config.REPO_ROOT
-EXPORT_SUFFIXES = {".csv", ".xlsx"}
+EXPORT_SUFFIXES = {".csv", ".xlsx", ".json"}  # .json＝觸發條件結構.json（2026-12-01 起）
 README_NAME = "README_唯讀.md"
 MANIFEST_NAME = ".sync_manifest.json"
 STAGING_MARK = ".sync_tmp_"

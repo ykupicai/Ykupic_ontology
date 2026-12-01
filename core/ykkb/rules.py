@@ -243,6 +243,74 @@ def render_csv(rules: list[dict], columns: list[str]) -> str:
     return buf.getvalue()
 
 
+# ---------------------------------------------------------------- 觸發條件_結構
+
+TRIGGER_FIELD = "觸發條件_結構"
+TRIGGER_JSON_NAME = "觸發條件結構.json"
+_NUMBER = re.compile(r"^\d+(\.\d+)?$")
+
+
+def validate_trigger(value, spec: dict) -> list[str]:
+    """觸發條件_結構 → 問題說明清單（空＝合格）。規格見 _fields.yaml 的 trigger_structure。"""
+    if not isinstance(value, dict):
+        return ["必須是對照表（組合／條件／須人工判斷）"]
+    out = []
+    extra = [str(k) for k in value if k not in spec["top_keys"]]
+    if extra:
+        out.append(f"無法辨識的鍵：{', '.join(extra)}（只能有 {'、'.join(spec['top_keys'])}）")
+    combo = value.get("組合")
+    conds = value.get("條件")
+    manual = value.get("須人工判斷")
+    if manual is not None and (not isinstance(manual, str) or not manual.strip()):
+        out.append("須人工判斷 必須是非空白文字")
+    if conds is None:
+        if manual is None:
+            out.append("條件 與 須人工判斷 至少要有一個")
+        if combo is not None:
+            out.append("沒有 條件 時不要寫 組合")
+        return out
+    if not isinstance(conds, list) or not conds:
+        return out + ["條件 必須是非空清單"]
+    if combo not in spec["組合"]:
+        out.append(f"組合 必須是 {'／'.join(spec['組合'])}（讀到 {combo!r}）")
+    keys = spec["condition_keys"]
+    for i, c in enumerate(conds, 1):
+        if not isinstance(c, dict) or not c:
+            out.append(f"條件第 {i} 組必須是非空對照表")
+            continue
+        for k, v in c.items():
+            ks = keys.get(k)
+            if ks is None:
+                out.append(f"條件第 {i} 組：無法辨識的鍵「{k}」")
+            elif "enum" in ks and v not in ks["enum"]:
+                out.append(f"條件第 {i} 組：{k} 必須是 {'／'.join(ks['enum'])}（讀到 {v!r}）")
+            elif ks.get("type") == "number_string" and not (isinstance(v, str) and _NUMBER.match(v) and float(v) > 0):
+                out.append(f"條件第 {i} 組：{k} 必須寫成帶引號的正數字串，例 '0.2'（讀到 {v!r}）")
+            elif ks.get("type") == "text" and not (isinstance(v, str) and v.strip()):
+                out.append(f"條件第 {i} 組：{k} 必須是非空白文字")
+            elif ks.get("type") == "text_list" and not (
+                    isinstance(v, list) and v and all(isinstance(x, str) and x.strip() for x in v)):
+                out.append(f"條件第 {i} 組：{k} 必須是非空文字清單")
+        for pair in spec.get("paired", []):
+            present = [p for p in pair if p in c]
+            if present and len(present) != len(pair):
+                out.append(f"條件第 {i} 組：{'、'.join(pair)} 須同時出現")
+    return out
+
+
+def render_trigger_json(rules: list[dict]) -> str:
+    """已排序的匯出規則 → 觸發條件結構.json 文字（只收有填的規則；鍵順序固定，可重現）。"""
+    import json
+    payload = {
+        "schema_version": 1,
+        "說明": "法令檢核規則庫「觸發條件」的程式可讀版本；規格見共用 repo rules/_fields.yaml 的 trigger_structure。",
+        "rules": [{"rule_id": r["rule_id"], "status": r.get("status"), "觸發條件": r.get("觸發條件"),
+                   TRIGGER_FIELD: r[TRIGGER_FIELD]}
+                  for r in rules if r.get(TRIGGER_FIELD) is not None],
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
 def load_workbook_meta(repo_root=REPO_ROOT) -> dict:
     path = Path(repo_root) / WORKBOOK_META
     return load_yaml_text(read_text(path), str(path))

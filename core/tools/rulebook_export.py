@@ -10,6 +10,7 @@ xlsx 的位元組會隨 openpyxl 版本變動，--check 改為逐格比對儲存
 規格（欄位、排序鍵、哪些規則進匯出）見 rules/_fields.yaml。
 xlsx 另附 90_規則狀態 工作表，欄位取自 _fields.yaml 的 export.status_sheet_columns
 （含 review_mode：peer＝他辦覆核、self＝自行轉正，以及 spot_checked_at 抽查日期）；20_規則庫 與 CSV 固定 21 欄，不含擴充欄。
+另產 exports/觸發條件結構.json：已轉正規則中有填「觸發條件_結構」者（2026-12-01 起，供下游程式判斷規則是否適用）。
 """
 from __future__ import annotations
 
@@ -35,6 +36,11 @@ def render_all(repo_root: Path):
     text = rl.render_csv(rules, fields["columns"])
     grids = rl.workbook_grids(repo_root, fields)
     return text, grids, len(rules)
+
+
+def render_trigger(repo_root: Path) -> bytes:
+    """exports/觸發條件結構.json 應有內容（UTF-8 無 BOM、LF）。"""
+    return rl.render_trigger_json(rl.exported_rules(repo_root)).encode("utf-8")
 
 
 def xlsx_bytes(grids) -> bytes:
@@ -115,6 +121,11 @@ def check(repo_root: Path, include_format: bool = True) -> list[str]:
         problems.append(f"{rl.EXPORT_DIR}/{rl.CSV_NAME} 與 rules/ 不一致")
     for d in xlsx_diff(repo_root / rl.EXPORT_DIR / rl.XLSX_NAME, grids):
         problems.append(f"{rl.EXPORT_DIR}/{rl.XLSX_NAME}：{d}")
+    json_path = repo_root / rl.EXPORT_DIR / rl.TRIGGER_JSON_NAME
+    if not json_path.is_file():
+        problems.append(f"{rl.EXPORT_DIR}/{rl.TRIGGER_JSON_NAME} 不存在")
+    elif json_path.read_bytes() != render_trigger(repo_root):
+        problems.append(f"{rl.EXPORT_DIR}/{rl.TRIGGER_JSON_NAME} 與 rules/ 不一致")
     return problems
 
 
@@ -140,6 +151,9 @@ def export(repo_root: Path) -> tuple[int, list[str]]:
     if xlsx_diff(xlsx_path, grids):
         _write_if_changed(xlsx_path, xlsx_bytes(grids))
         written.append(xlsx_path.name)
+    json_path = repo_root / rl.EXPORT_DIR / rl.TRIGGER_JSON_NAME
+    if _write_if_changed(json_path, render_trigger(repo_root)):
+        written.append(json_path.name)
     return n, written
 
 

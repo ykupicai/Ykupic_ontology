@@ -1,0 +1,53 @@
+"""觸發條件_結構：格式檢查與 JSON 匯出（2026-12-01 起）。"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "core"))
+sys.path.insert(0, str(ROOT / "core" / "tools"))
+from ykkb import rules as rl  # noqa: E402
+import rulebook_export  # noqa: E402
+
+SPEC = rl.load_fields(ROOT)["trigger_structure"]
+
+
+def test_valid_examples():
+    ok = {"組合": "任一", "條件": [{"地區": "都市計畫區", "面積_公頃": "0.2", "門檻方向": "達"},
+                                 {"使用分區": ["特定農業區"], "農地重劃": "是"}],
+          "須人工判斷": "但書另查"}
+    assert rl.validate_trigger(ok, SPEC) == []
+    assert rl.validate_trigger({"須人工判斷": "全部人工"}, SPEC) == []
+
+
+def test_invalid_examples():
+    cases = [
+        ("x", "對照表"),
+        ({"條件": [{"面積_公頃": "1", "門檻方向": "達"}]}, "組合"),
+        ({"組合": "全部", "條件": [{"面積_公頃": 1, "門檻方向": "達"}]}, "正數字串"),
+        ({"組合": "全部", "條件": [{"面積_公頃": "1"}]}, "同時出現"),
+        ({"組合": "全部", "條件": [{"地區": "都市"}]}, "地區"),
+        ({"組合": "全部", "條件": [{"使用分區": "特定農業區"}]}, "文字清單"),
+        ({"組合": "全部", "條件": [{"坡度": "30"}]}, "無法辨識"),
+        ({"組合": "全部", "條件": []}, "非空清單"),
+        ({}, "至少"),
+        ({"組合": "全部", "條件": [{"地區": "不限"}], "備註": "x"}, "無法辨識的鍵"),
+    ]
+    for value, word in cases:
+        msgs = rl.validate_trigger(value, SPEC)
+        assert any(word in m for m in msgs), (value, msgs)
+
+
+def test_json_only_filled_rules():
+    rules = [{"rule_id": "A-1", "status": "active", "觸發條件": "t", rl.TRIGGER_FIELD: {"須人工判斷": "x"}},
+             {"rule_id": "B-1", "status": "active", "觸發條件": "u"}]
+    data = json.loads(rl.render_trigger_json(rules))
+    assert [r["rule_id"] for r in data["rules"]] == ["A-1"]
+    assert data["rules"][0][rl.TRIGGER_FIELD] == {"須人工判斷": "x"}
+
+
+def test_repo_export_in_sync():
+    path = ROOT / rl.EXPORT_DIR / rl.TRIGGER_JSON_NAME
+    assert path.read_bytes() == rulebook_export.render_trigger(ROOT)
+    ids = [r["rule_id"] for r in json.loads(path.read_text(encoding="utf-8"))["rules"]]
+    assert {"WRA-002", "WRA-002-1", "SW-005-1", "SW-005-2", "SW-005-3"} <= set(ids)

@@ -279,6 +279,11 @@ def static_checks(repo_root: Path, fields: dict, office_codes: set[str], check_e
             add(rel, "轉正", "已轉正（national／local）的新規則必須有 reviewed_by、reviewed_at 與 review_mode",
                 "新規則先放 rules/pending/<自己辦公室>/；轉正時由另一辦公室覆核（review_mode: peer）"
                 "或自行轉正（reviewed_by 填自己的辦公室、review_mode: self），步驟見 README 9.3")
+        # 觸發條件_結構（選填）
+        trig = d.get(rl.TRIGGER_FIELD)
+        if trig is not None and fields.get("trigger_structure"):
+            for msg in rl.validate_trigger(trig, fields["trigger_structure"]):
+                add(rel, "觸發條件_結構", msg, "照 rules/_fields.yaml 的 trigger_structure 改寫；不確定的寫進「須人工判斷」")
         # source_url
         url = d.get("source_url")
         changed_legacy = is_legacy and rl.content_digest(d, columns) != legacy_digest.get(rid)

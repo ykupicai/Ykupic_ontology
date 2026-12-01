@@ -38,6 +38,15 @@ def test_invalid_examples():
         assert any(word in m for m in msgs), (value, msgs)
 
 
+def test_route_and_use_keys():
+    ok = {"組合": "全部", "條件": [{"辦理路線": ["開發許可"], "用途": ["太陽光電", "儲能設施"]}]}
+    assert rl.validate_trigger(ok, SPEC) == []
+    for bad, word in [({"辦理路線": "開發許可"}, "清單"), ({"用途": ["光電"]}, "值限"),
+                      ({"用途": ["停車場", "停車場"]}, "不重複"), ({"辦理路線": []}, "清單")]:
+        msgs = rl.validate_trigger({"組合": "全部", "條件": [bad]}, SPEC)
+        assert any(word in m for m in msgs), (bad, msgs)
+
+
 def test_json_only_filled_rules():
     rules = [{"rule_id": "A-1", "status": "active", "觸發條件": "t", rl.TRIGGER_FIELD: {"須人工判斷": "x"}},
              {"rule_id": "B-1", "status": "active", "觸發條件": "u"}]

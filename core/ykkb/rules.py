@@ -282,6 +282,10 @@ def validate_trigger(value, spec: dict) -> list[str]:
             ks = keys.get(k)
             if ks is None:
                 out.append(f"條件第 {i} 組：無法辨識的鍵「{k}」")
+            elif ks.get("type") == "enum_list":
+                bad = [x for x in v if x not in ks["enum"]] if isinstance(v, list) and v else None
+                if bad is None or bad or len(set(v)) != len(v):
+                    out.append(f"條件第 {i} 組：{k} 必須是不重複的清單，值限 {'／'.join(ks['enum'])}（讀到 {v!r}）")
             elif "enum" in ks and v not in ks["enum"]:
                 out.append(f"條件第 {i} 組：{k} 必須是 {'／'.join(ks['enum'])}（讀到 {v!r}）")
             elif ks.get("type") == "number_string" and not (isinstance(v, str) and _NUMBER.match(v) and float(v) > 0):

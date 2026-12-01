@@ -55,6 +55,19 @@
 - **規則 ID**：
   - 修改：`NSPR-021`（條文要旨、觸發條件、資料來源、判定邏輯、手段法源、手段門檻）、`NSP-028`（判定邏輯、因應手段、核對狀態）；`NSPS-008`、`RCR-011`、`RRD-030` 只加抽查欄
 
+## 2026-12-01 補官方網址 56 條、自行轉正規則抽查 25 條、source_url 白名單加 4 網域、「辦理路線」改名「辦理路徑」（TN）
+
+- **改了什麼**：
+  - 下游清單引用的規則中，56 條缺 `source_url` 者依 `law_sources/法規官方網址.csv` 補上（21 欄未改）。
+  - 自行轉正規則 25 條（AFB、UIR、TSP、WRA-006、TNN-CDW-3-4-1）回官方原文逐點抽查，全部一致，填 `spot_checked_at`／`spot_check_note`；WRA-006 現行版本補「115.01.05 修正」。
+  - `rules/_fields.yaml` 的 `source_url.allowed_hosts` 加入 `laws.gov.taipei`、`www.nfa.gov.tw`、`www.nlma.gov.tw`、`www.cto.moea.gov.tw`（使用者決定）。
+  - `trigger_structure` 的鍵「辦理路線」改名「辦理路徑」，與下游清單「辦理路徑認定」一致（尚無規則使用，無遷移成本）。
+- **各辦公室要做事嗎**：
+  - TN：要（`sync_to_vault.py`、維護者閘門重鎖）
+  - HC：要（`git pull` 後跑 `sync_to_vault.py`）
+  - TP：要（同 HC）
+- **規則 ID**：無新增或改號
+
 ## 2026-12-01 新增選填欄「觸發條件_結構」與 exports/觸發條件結構.json（TN）
 
 - **改了什麼**：規則檔可加選填擴充欄 `觸發條件_結構`（格式見 `rules/_fields.yaml` 的 `trigger_structure`：組合＝全部／任一；每組條件可用 地區、面積_公頃＋門檻方向、面積口徑、使用分區、使用地、山坡地、農地重劃、山坡地可利用限度、開發樣態；程式判不了的寫「須人工判斷」）。`rule_check` 檢查格式；`rulebook_export` 另產 `exports/觸發條件結構.json`；`sync_to_vault` 一併同步 .json。CSV／xlsx 的 21 欄不變。首批填 `WRA-002`、`WRA-002-1`、`SW-005-1`、`SW-005-2`、`SW-005-3`。

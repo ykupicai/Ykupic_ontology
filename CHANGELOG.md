@@ -55,6 +55,26 @@
 - **規則 ID**：
   - 修改：`NSPR-021`（條文要旨、觸發條件、資料來源、判定邏輯、手段法源、手段門檻）、`NSP-028`（判定邏輯、因應手段、核對狀態）；`NSPS-008`、`RCR-011`、`RRD-030` 只加抽查欄
 
+## 2026-12-01 新增農業用地變更回饋金 5 條規則並自行轉正（TN）
+
+- **改了什麼**：依全國法規資料庫 M0020018 原文（112.12.04 版）新增法規重點筆記與 `XTN-63`～`XTN-67`，同日由 TN 自行轉正（review_mode: self，每月抽查）；`rules/_fields.yaml` 新增國家前綴 `AFB`（農業用地變更回饋金撥繳及分配利用辦法 M0020018）。
+- **各辦公室要做事嗎**：
+  - TN：要（`sync_to_vault.py`、維護者閘門重鎖）
+  - HC：要（`git pull` 後跑 `sync_to_vault.py`）
+  - TP：要（`git pull` 後跑 `sync_to_vault.py`）
+- **規則 ID**：
+  - 新增後轉正：`XTN-63` → `AFB-2`、`XTN-64` → `AFB-3`、`XTN-65` → `AFB-4`、`XTN-66` → `AFB-6`、`XTN-67` → `AFB-7`
+
+## 2026-12-01 都市計畫工業區檢討變更審議規範 11 條 pending 規則自行轉正（TN）
+
+- **改了什麼**：`XTN-43`～`XTN-53` 由 TN 自行轉正（review_mode: self，每月抽查）；`rules/_fields.yaml` 新增國家前綴 `UIR`（都市計畫工業區檢討變更審議規範 FL003620）。
+- **各辦公室要做事嗎**：
+  - TN：要（`sync_to_vault.py`、維護者閘門重鎖）
+  - HC：要（`git pull` 後跑 `sync_to_vault.py`）
+  - TP：要（`git pull` 後跑 `sync_to_vault.py`）
+- **規則 ID**：
+  - 轉正：`XTN-43` → `UIR-3`、`XTN-44` → `UIR-4`、`XTN-45` → `UIR-5-1`、`XTN-46` → `UIR-5-2`、`XTN-47` → `UIR-5-3`、`XTN-48` → `UIR-6-1`、`XTN-49` → `UIR-6-3`、`XTN-50` → `UIR-7`、`XTN-51` → `UIR-8`、`XTN-52` → `UIR-9`、`XTN-53` → `UIR-12`
+
 ## 2026-12-01 臨時暫置場等 9 條 pending 規則自行轉正（TN）
 
 - **改了什麼**：`XTN-54`～`XTN-62` 由 TN 自行轉正（review_mode: self，每月抽查）；`rules/_fields.yaml` 新增國家前綴 `TSP`（非都市土地設置營建剩餘土石方臨時暫置場作業規定 GL001768），`WRA` 增列自來水法 J0110055。

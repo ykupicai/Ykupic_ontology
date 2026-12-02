@@ -263,9 +263,12 @@ def validate_trigger(value, spec: dict) -> list[str]:
     manual = value.get("須人工判斷")
     if manual is not None and (not isinstance(manual, str) or not manual.strip()):
         out.append("須人工判斷 必須是非空白文字")
+    scale = value.get("規模門檻")
+    if scale is not None:
+        out += _validate_scale(scale, spec)
     if conds is None:
-        if manual is None:
-            out.append("條件 與 須人工判斷 至少要有一個")
+        if manual is None and scale is None:
+            out.append("條件、須人工判斷、規模門檻 至少要有一個")
         if combo is not None:
             out.append("沒有 條件 時不要寫 組合")
         return out
@@ -299,6 +302,53 @@ def validate_trigger(value, spec: dict) -> list[str]:
             present = [p for p in pair if p in c]
             if present and len(present) != len(pair):
                 out.append(f"條件第 {i} 組：{'、'.join(pair)} 須同時出現")
+    return out
+
+
+def _validate_scale(scale, spec: dict) -> list[str]:
+    """規模門檻（2026-12-01 起，供依用途比面積決定辦理路徑；規格見 _fields.yaml 的 scale_threshold）。"""
+    ss = spec.get("scale_threshold")
+    if not ss:
+        return ["規格未定義 scale_threshold，不能使用 規模門檻"]
+    if not isinstance(scale, list) or not scale:
+        return ["規模門檻 必須是非空清單"]
+    uses = list(spec["condition_keys"]["用途"]["enum"]) + [ss["fallback_use"]]
+    routes = spec["condition_keys"]["辦理路徑"]["enum"]
+    out, seen = [], set()
+    for i, e in enumerate(scale, 1):
+        if not isinstance(e, dict):
+            out.append(f"規模門檻第 {i} 筆必須是對照表")
+            continue
+        extra = [str(k) for k in e if k not in ss["entry_keys"]]
+        if extra:
+            out.append(f"規模門檻第 {i} 筆：無法辨識的鍵 {', '.join(extra)}")
+        u = e.get("用途")
+        if not (isinstance(u, list) and u and all(x in uses for x in u) and len(set(u)) == len(u)):
+            out.append(f"規模門檻第 {i} 筆：用途 必須是不重複清單，值限 23 種用途或「{ss['fallback_use']}」（讀到 {u!r}）")
+        else:
+            dup = seen & set(u)
+            if dup:
+                out.append(f"規模門檻第 {i} 筆：用途 {'、'.join(sorted(dup))} 已出現在前面的筆次")
+            seen |= set(u)
+        has_area = "面積_公頃" in e or "門檻方向" in e
+        if "固定路徑" in e:
+            if has_area:
+                out.append(f"規模門檻第 {i} 筆：固定路徑 與 面積門檻 擇一")
+            if e["固定路徑"] not in routes:
+                out.append(f"規模門檻第 {i} 筆：固定路徑 值限 {'／'.join(routes)}")
+            if not (isinstance(e.get("說明"), str) and e["說明"].strip()):
+                out.append(f"規模門檻第 {i} 筆：固定路徑 須附 說明（法源條號）")
+        else:
+            a, d = e.get("面積_公頃"), e.get("門檻方向")
+            if not (isinstance(a, str) and _NUMBER.match(a) and float(a) > 0):
+                out.append(f"規模門檻第 {i} 筆：面積_公頃 必須是帶引號的正數字串（讀到 {a!r}）")
+            if d not in spec["condition_keys"]["門檻方向"]["enum"]:
+                out.append(f"規模門檻第 {i} 筆：門檻方向 必須是 {'／'.join(spec['condition_keys']['門檻方向']['enum'])}")
+        for k in ("須人工判斷", "說明", "面積口徑"):
+            if k in e and not (isinstance(e[k], str) and e[k].strip()):
+                out.append(f"規模門檻第 {i} 筆：{k} 必須是非空白文字")
+    if ss["fallback_use"] not in seen:
+        out.append(f"規模門檻 須有一筆用途為「{ss['fallback_use']}」（未列用途一律套用）")
     return out
 
 

@@ -325,6 +325,16 @@ def static_checks(repo_root: Path, fields: dict, office_codes: set[str], check_e
         if rid not in all_ids:
             add(f"rules/**/{rid}.yaml", "刪除轉正規則", f"匯入規則「{rid}」的檔案不見了（已轉正規則不可刪除）",
                 f"用 git restore 還原；要廢止請保留檔案，改 status: deprecated 並填 superseded_by")
+    # 評估事項 × 辦理路徑對照表（2026-12-02 起）
+    try:
+        matters = rl.load_matters(repo_root)
+    except rl.RuleFileError as exc:
+        matters = None
+        add(rl.MATTERS_FILE, "格式錯", str(exc), "修正 YAML 語法")
+    if matters is not None:
+        index = {rf.rule_id: (rf.category, (rf.data or {}).get("status")) for rf in rule_files if rf.data}
+        for msg in rl.validate_matters(matters, index):
+            add(rl.MATTERS_FILE, "評估事項對照", msg, "照 rules/_matters.yaml 檔首規格修正；7 種辦理路徑都要有答案")
     if check_exports:
         import rulebook_export
         try:

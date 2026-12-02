@@ -121,6 +121,13 @@ def check(repo_root: Path, include_format: bool = True) -> list[str]:
         problems.append(f"{rl.EXPORT_DIR}/{rl.CSV_NAME} 與 rules/ 不一致")
     for d in xlsx_diff(repo_root / rl.EXPORT_DIR / rl.XLSX_NAME, grids):
         problems.append(f"{rl.EXPORT_DIR}/{rl.XLSX_NAME}：{d}")
+    matters = rl.load_matters(repo_root)
+    if matters is not None:
+        mpath = repo_root / rl.EXPORT_DIR / rl.MATTERS_JSON_NAME
+        if not mpath.is_file():
+            problems.append(f"{rl.EXPORT_DIR}/{rl.MATTERS_JSON_NAME} 不存在")
+        elif mpath.read_bytes() != rl.render_matters_json(matters).encode("utf-8"):
+            problems.append(f"{rl.EXPORT_DIR}/{rl.MATTERS_JSON_NAME} 與 rules/_matters.yaml 不一致")
     json_path = repo_root / rl.EXPORT_DIR / rl.TRIGGER_JSON_NAME
     if not json_path.is_file():
         problems.append(f"{rl.EXPORT_DIR}/{rl.TRIGGER_JSON_NAME} 不存在")
@@ -154,6 +161,11 @@ def export(repo_root: Path) -> tuple[int, list[str]]:
     json_path = repo_root / rl.EXPORT_DIR / rl.TRIGGER_JSON_NAME
     if _write_if_changed(json_path, render_trigger(repo_root)):
         written.append(json_path.name)
+    matters = rl.load_matters(repo_root)
+    if matters is not None:
+        mpath = repo_root / rl.EXPORT_DIR / rl.MATTERS_JSON_NAME
+        if _write_if_changed(mpath, rl.render_matters_json(matters).encode("utf-8")):
+            written.append(mpath.name)
     return n, written
 
 

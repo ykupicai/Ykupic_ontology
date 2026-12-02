@@ -352,6 +352,98 @@ def _validate_scale(scale, spec: dict) -> list[str]:
     return out
 
 
+# ---------------------------------------------------------------- 評估事項 × 辦理路徑（2026-12-02 起）
+
+MATTERS_FILE = "rules/_matters.yaml"
+MATTERS_JSON_NAME = "評估事項對照.json"
+_MATTER_KEYS = {"代碼", "名稱", "說明", "路徑"}
+_CELL_KEYS = {"狀態", "規則", "核對依據", "理由", "備註"}
+
+
+def load_matters(repo_root=REPO_ROOT):
+    path = Path(repo_root) / MATTERS_FILE
+    if not path.is_file():
+        return None
+    return load_yaml_text(read_text(path), str(path))
+
+
+def validate_matters(data, rules_by_id: dict) -> list[str]:
+    """_matters.yaml → 問題清單。rules_by_id：rule_id → (category, status)。"""
+    if not isinstance(data, dict):
+        return ["_matters.yaml 必須是對照表"]
+    routes, statuses, roles = data.get("routes") or [], data.get("statuses") or [], set(data.get("roles") or [])
+    if not routes or not statuses or not roles:
+        return ["_matters.yaml 缺 routes／statuses／roles"]
+    code_re = re.compile(data.get("code_pattern") or r"^[A-Z][A-Z0-9-]*$")
+    out, seen = [], set()
+    for i, m in enumerate(data.get("matters") or [], 1):
+        if not isinstance(m, dict):
+            out.append(f"第 {i} 個事項必須是對照表"); continue
+        code = m.get("代碼")
+        tag = f"事項 {code or i}"
+        extra = set(m) - _MATTER_KEYS
+        if extra:
+            out.append(f"{tag}：無法辨識的鍵 {', '.join(sorted(map(str, extra)))}")
+        if not isinstance(code, str) or not code_re.match(code):
+            out.append(f"{tag}：代碼格式不合")
+        elif code in seen:
+            out.append(f"{tag}：代碼重複")
+        seen.add(code)
+        if not (isinstance(m.get("名稱"), str) and m["名稱"].strip()):
+            out.append(f"{tag}：缺名稱")
+        paths = m.get("路徑")
+        if not isinstance(paths, dict):
+            out.append(f"{tag}：缺路徑"); continue
+        missing = [r for r in routes if r not in paths]
+        unknown = [str(r) for r in paths if r not in routes]
+        if missing:
+            out.append(f"{tag}：辦理路徑不可留白，缺 {'、'.join(missing)}")
+        if unknown:
+            out.append(f"{tag}：無法辨識的辦理路徑 {'、'.join(unknown)}")
+        for route, cell in paths.items():
+            where = f"{tag}／{route}"
+            if not isinstance(cell, dict):
+                out.append(f"{where}：必須是對照表"); continue
+            extra = set(cell) - _CELL_KEYS
+            if extra:
+                out.append(f"{where}：無法辨識的鍵 {', '.join(sorted(map(str, extra)))}")
+            st = cell.get("狀態")
+            if st not in statuses:
+                out.append(f"{where}：狀態須為 {'／'.join(statuses)}"); continue
+            if st == "適用":
+                rules = cell.get("規則")
+                if not isinstance(rules, dict) or not rules:
+                    out.append(f"{where}：適用須列「規則」{{rule_id: 角色}}")
+                else:
+                    for rid, role in rules.items():
+                        info = rules_by_id.get(rid)
+                        if info is None:
+                            out.append(f"{where}：規則 {rid} 不存在")
+                        elif info[0] not in ("national", "local") or info[1] != "active":
+                            out.append(f"{where}：規則 {rid} 須為已轉正且 active（讀到 {info[0]}／{info[1]}）")
+                        if role not in roles:
+                            out.append(f"{where}：{rid} 角色「{role}」不合法")
+                if not (isinstance(cell.get("核對依據"), str) and cell["核對依據"].strip()):
+                    out.append(f"{where}：適用須附核對依據")
+            else:
+                if "規則" in cell:
+                    out.append(f"{where}：{st} 不可列規則")
+                if not (isinstance(cell.get("理由"), str) and cell["理由"].strip()):
+                    out.append(f"{where}：{st} 須附理由")
+    if not seen:
+        out.append("_matters.yaml 沒有任何事項")
+    return out
+
+
+def render_matters_json(data) -> str:
+    import json
+    payload = {"schema_version": data.get("schema_version", 1),
+               "說明": "評估事項 × 辦理路徑對照表；規格見共用 repo rules/_matters.yaml 檔首註解。狀態為待查者下游應標法源缺漏。",
+               "routes": data["routes"], "statuses": data["statuses"], "roles": data["roles"],
+               "matters": data["matters"]}
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
 def render_trigger_json(rules: list[dict]) -> str:
     """已排序的匯出規則 → 觸發條件結構.json 文字（只收有填的規則；鍵順序固定，可重現）。"""
     import json

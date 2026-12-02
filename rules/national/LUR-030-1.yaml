@@ -25,6 +25,7 @@ rule_id: LUR-030-1
   - 地區: 非都市
     辦理路徑:
     - 變更編定
+    - 興辦事業計畫變更
   須人工判斷: 興辦事業計畫位於第一級環境敏感地區（環敏套疊）才適用
 status: active
 superseded_by: null

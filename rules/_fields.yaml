@@ -27,7 +27,8 @@
 
 schema_version: 1
 
-# 匯出 20_規則庫 工作表與 CSV 的欄名與順序（原 xlsx 21 欄，不可增刪改名）
+# 匯出 20_規則庫 工作表與 CSV 的欄名與順序（原 xlsx 21 欄，不可增刪改名；
+# 2026-12-03 起其後再接 export.appended_columns 的擴充欄，匯出共 23 欄）
 columns:
   - rule_id
   - 法規
@@ -90,7 +91,20 @@ patterns:
   編: '^(總編|第\d+編|—)$'
 
 # 擴充欄（不進 21 欄匯出；寫在 21 欄之後）
+# 例外：export.appended_columns 列出的擴充欄，會接在 CSV 與 20_規則庫 的第 21 欄之後匯出。
 extension_fields:
+  核對日期:
+    required: false
+    format: YYYY-MM-DD
+    說明: >-
+      最近一次回官方原文核對本條的日期（2026-12-03 起，供下游程式讀取；「核對狀態」維持自由文字給人看）。
+      只填 YYYY-MM-DD；未回原文核對或日期不明者留空（null）。
+      不可填官方的公布、修正、版本日，也不可填文件提供日或轉正日。抽查（spot_checked_at）回原文核對後，一併更新為抽查日。
+  文中版本日:
+    required: false
+    說明: >-
+      核對時所依原文的版本日（官方發布或修正日），民國或西元照原文寫法，例「民國115.02.05」；不明者留空（null）。
+      與 21 欄的「現行版本」不同：「現行版本」描述法規目前版本，本欄記錄核對當時讀的是哪一版。
   status:
     required: true
     enum: [active, deprecated]
@@ -253,6 +267,8 @@ export:
     file: exports/法令檢核規則庫.xlsx
     # 工作表順序與非規則工作表內容見 rules/_meta/workbook.yaml；
     # 另附 90_規則狀態 工作表（擴充欄），原五個工作表的表名、欄名、欄序不變。
+  # 接在 CSV 與 20_規則庫 第 21 欄之後的擴充欄（2026-12-03 加入；原 21 欄的欄名、順序不變）
+  appended_columns: [核對日期, 文中版本日]
   # review_mode、spot_checked_at 於 2026-11-23 加入（只加在 90 表；20_規則庫 與 CSV 的 21 欄不變）
   status_sheet_columns: [rule_id, status, superseded_by, added_by, reviewed_by, reviewed_at, review_mode, spot_checked_at, source_url, legacy_import]
 

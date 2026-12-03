@@ -3,6 +3,7 @@
 # 欄位定義、enum、白名單見 rules/_fields.yaml；21 欄順序不可改；沒有內容的欄位寫「—」或 null。
 # 引號、換行（CRLF／LF）格式不拘：存檔後跑 python -X utf8 core/tools/rulebook_export.py 會自動整理成標準格式（值不變）。
 # 唯一要注意：像 10、1.5 這種會被當成數字的值，請寫成 '10' 才會是文字（rule_check 會提示）。
+# 核對日期：回官方原文核對的日期，只寫 YYYY-MM-DD（例 '2026-12-01'）；文中版本日：核對時所依原文的版本日，照原文寫法（例 '民國115.02.05'）。不明就留空。
 rule_id: XHC-1
 法規:
 法規代碼:
@@ -24,6 +25,8 @@ rule_id: XHC-1
 完成後可升級為○: —
 核對狀態:
 覆寫/從屬總編規則: —
+核對日期:
+文中版本日:
 status: active
 superseded_by: null
 added_by: HC

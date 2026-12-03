@@ -19,6 +19,8 @@ rule_id: RRA-017
 完成後可升級為○: —
 核對狀態: '已核對(全國法規資料庫全文，2026-11-20 TN 逐字比對原文後撰寫；2026-11-23 TN 自行轉正（review_mode: self），每月抽查)'
 覆寫/從屬總編規則: —
+核對日期: '2026-11-20'
+文中版本日: null
 status: active
 superseded_by: null
 added_by: TN

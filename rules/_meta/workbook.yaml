@@ -42,6 +42,8 @@ sheets:
       S: 14.0
       T: 40.0
       U: 22.0
+      V: 12.0
+      W: 16.0
     freeze_panes: A2
 - name: 30_專編差異矩陣
   file: 30_專編差異矩陣.yaml

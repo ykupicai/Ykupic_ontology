@@ -9,7 +9,8 @@ xlsx 的位元組會隨 openpyxl 版本變動，--check 改為逐格比對儲存
 本機產出時固定 zip 內時間戳與文件屬性時間，同一環境重跑位元組相同。
 規格（欄位、排序鍵、哪些規則進匯出）見 rules/_fields.yaml。
 xlsx 另附 90_規則狀態 工作表，欄位取自 _fields.yaml 的 export.status_sheet_columns
-（含 review_mode：peer＝他辦覆核、self＝自行轉正，以及 spot_checked_at 抽查日期）；20_規則庫 與 CSV 固定 21 欄，不含擴充欄。
+（含 review_mode：peer＝他辦覆核、self＝自行轉正，以及 spot_checked_at 抽查日期）。
+20_規則庫 與 CSV 為原 21 欄，再接 export.appended_columns 的擴充欄（2026-12-03 起：核對日期、文中版本日，共 23 欄）。
 另產 exports/觸發條件結構.json：已轉正規則中有填「觸發條件_結構」者（2026-12-01 起，供下游程式判斷規則是否適用）。
 """
 from __future__ import annotations
@@ -33,7 +34,7 @@ def render_all(repo_root: Path):
     """回傳 (csv 文字, 工作表格子清單)。"""
     fields = rl.load_fields(repo_root)
     rules = rl.exported_rules(repo_root, fields)
-    text = rl.render_csv(rules, fields["columns"])
+    text = rl.render_csv(rules, rl.export_columns(fields))
     grids = rl.workbook_grids(repo_root, fields)
     return text, grids, len(rules)
 

@@ -31,7 +31,7 @@ def test_real_csv_matches_rules():
     raw = (sup.REPO / "exports" / rl.CSV_NAME).read_bytes()
     assert raw.startswith(b"\xef\xbb\xbf") and b"\r\n" not in raw
     rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig"))))
-    assert rows[0] == fields["columns"]
+    assert rows[0] == rl.export_columns(fields)
     exported = rl.exported_rules(sup.REPO, fields)
     assert [r[0] for r in rows[1:]] == [r["rule_id"] for r in exported]
 

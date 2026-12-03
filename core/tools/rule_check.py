@@ -265,6 +265,14 @@ def static_checks(repo_root: Path, fields: dict, office_codes: set[str], check_e
         reviewed_by = d.get("reviewed_by")
         if not _empty(reviewed_by) and not _is_date(d.get("reviewed_at")):
             add(rel, "轉正", "有 reviewed_by 但 reviewed_at 空白或不是 YYYY-MM-DD", "reviewed_at 填覆核日期，例 '2026-11-20'")
+        checked = d.get("核對日期")
+        if not _empty(checked) and not _is_date(checked):
+            add(rel, "格式錯", f"核對日期「{checked}」不是 YYYY-MM-DD",
+                "只填回官方原文核對的日期，例 '2026-12-01'；不明就寫 null（版本日寫在「文中版本日」）")
+        ver = d.get("文中版本日")
+        if ver is not None and not isinstance(ver, str):
+            add(rel, "格式錯", f"文中版本日必須是文字（讀到 {type(ver).__name__}：{ver!r}）",
+                "照原文寫法加引號，例 '民國115.02.05'")
         lf = d.get("legacy_import", False)
         if lf not in (True, False, None):
             add(rel, "格式錯", "legacy_import 只能是 true／false", "新規則刪掉這行或寫 false")

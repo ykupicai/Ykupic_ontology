@@ -248,10 +248,10 @@ def test_export_status_sheet_has_new_columns_csv_unchanged(repo):
     sup.export(repo)
     fields = rl.load_fields(repo)
     rows = list(csv.reader(io.StringIO((repo / "exports" / rl.CSV_NAME).read_text(encoding="utf-8-sig"))))
-    assert rows[0] == fields["columns"] and len(rows[0]) == 21
-    assert all(len(r) == 21 for r in rows)
+    assert rows[0][:21] == fields["columns"] and rows[0] == rl.export_columns(fields) and len(rows[0]) == 23
+    assert all(len(r) == 23 for r in rows)
     grids = rl.read_workbook_grids(repo / "exports" / rl.XLSX_NAME)
-    assert grids["20_規則庫"][0] == fields["columns"]
+    assert grids["20_規則庫"][0] == rl.export_columns(fields)
     head = grids[rl.STATUS_SHEET][0]
     assert head[head.index("reviewed_at") + 1:head.index("reviewed_at") + 3] == ["review_mode", "spot_checked_at"]
     row = dict(zip(head, next(r for r in grids[rl.STATUS_SHEET][1:] if r[0] == "GEN-003")))

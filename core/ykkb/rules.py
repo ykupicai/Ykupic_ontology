@@ -234,6 +234,11 @@ def csv_cell(value) -> str:
     return str(value).replace("\\", "\\\\").replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\\n")
 
 
+def export_columns(fields: dict) -> list[str]:
+    """CSV 與 20_規則庫 的匯出欄：原 21 欄＋export.appended_columns（2026-12-03 起：核對日期、文中版本日）。"""
+    return list(fields["columns"]) + list(fields.get("export", {}).get("appended_columns") or [])
+
+
 def render_csv(rules: list[dict], columns: list[str]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
@@ -481,7 +486,7 @@ STATUS_SHEET = "90_規則狀態"
 def workbook_grids(repo_root=REPO_ROOT, fields: dict | None = None) -> list[tuple[str, list[list], dict]]:
     """匯出 xlsx 的全部工作表：[(名稱, 二維格子, 版面設定)]，依 workbook.yaml 順序。"""
     fields = fields or load_fields(repo_root)
-    columns = fields["columns"]
+    columns = export_columns(fields)
     meta = load_workbook_meta(repo_root)
     rules = exported_rules(repo_root, fields)
     out = []
